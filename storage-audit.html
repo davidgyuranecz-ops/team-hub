@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THEDIAMONDS – Storage audit</title><style>body{font:16px system-ui;background:#f4eee7;color:#302c29;max-width:650px;margin:30px auto;padding:16px}button{padding:14px;background:#71543a;color:white;border:0;border-radius:10px}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px;border-radius:12px}label{display:block;margin:16px 0}</style></head><body><h1>THEDIAMONDS – Storage audit</h1><p>A Safari főoldalán jelentkezz be a kijelölt tesztfiókkal, majd nyisd meg vagy frissítsd ezt az oldalt.</p><label>Elvárt hozzáférés: <select id="expected"><option value="allow">Engedélyezett</option><option value="deny">Tiltott</option></select></label><button id="run">Signed URL teszt indítása</button><pre id="out">Várakozás</pre><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
+const out=document.getElementById('out'),btn=document.getElementById('run');
+const roles={'9e9a7a56-dfa5-4551-bbdf-00989fd90d5b':'Member – Teszt Anna','52ddbc19-ecbb-406c-a674-56a9909e0378':'Leader','38a02c7a-dfc7-4d3c-906b-cbfc0143cd5a':'Admin'};
+const path='media/38a02c7a-dfc7-4d3c-906b-cbfc0143cd5a/3caae2e9-8e67-4a07-a428-6913cf36f172.jpg';
+btn.onclick=async()=>{btn.disabled=true;out.textContent='Indítás';const log=x=>out.textContent+='\n'+x;try{
+const cfg=JSON.parse(localStorage.getItem('thediamondsAuthConfig')||'null');
+if(!cfg||!cfg.key||!/^https:\/\/xfxrextgkdpluvnzdnrc\.supabase\.co\/?$/.test(cfg.url))throw Error('Hiányzó vagy eltérő projektkonfiguráció.');
+const c=supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+const {data,error}=await c.auth.getUser();if(error||!data.user||!Object.hasOwn(roles,data.user.id))throw Error('Érvényes kijelölt tesztfiók szükséges.');
+log('Felhasználó: '+roles[data.user.id]);const expected=document.getElementById('expected').value;log('Elvárt hozzáférés: '+expected);
+const {data:s,error:e}=await c.storage.from('team-covers').createSignedUrl(path,60);
+if(e||!s?.signedUrl){const status=String(e?.statusCode||e?.status||'');log('Signed URL: nem jött létre');log('Storage státusz: '+(status||'ismeretlen'));log('Eredmény: '+(expected==='deny'&&['400','403','404'].includes(status)?'Elutasítás megfigyelve – ok ellenőrizendő':'Nem igazolt'));return;}
+log('Signed URL: létrejött');const r=await fetch(s.signedUrl,{cache:'no-store'});const mime=r.headers.get('content-type')||'';const bytes=(await r.arrayBuffer()).byteLength;log('HTTP: '+r.status);log('MIME: '+mime);log('Méret: '+bytes);log('Eredmény: '+(expected==='allow'&&r.ok&&mime.startsWith('image/jpeg')&&bytes===898107?'PASS':'FAIL / ellenőrizendő'));
+}catch(e){log('Hiba: a teszt nem igazolt. Ellenőrizd a munkamenetet és a hálózatot.');}finally{btn.disabled=false;}};
+</script></body></html>
