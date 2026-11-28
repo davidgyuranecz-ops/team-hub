@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THEDIAMONDS – Storage audit</title><style>body{font:16px system-ui;background:#f4eee7;color:#302c29;max-width:650px;margin:30px auto;padding:16px}button{padding:14px;background:#71543a;color:white;border:0;border-radius:10px}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px;border-radius:12px}label{display:block;margin:16px 0}</style></head><body><h1>THEDIAMONDS – Storage audit</h1><p>A Safari főoldalán jelentkezz be a kijelölt tesztfiókkal, majd nyisd meg vagy frissítsd ezt az oldalt.</p><label>Elvárt hozzáférés: <select id="expected"><option value="allow">Engedélyezett</option><option value="deny">Tiltott</option></select></label><button id="run">Signed URL teszt indítása</button><pre id="out">Várakozás</pre><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
 const out=document.getElementById('out'),btn=document.getElementById('run');
-const roles={'9e9a7a56-dfa5-4551-bbdf-00989fd90d5b':'Member – Teszt Anna','52ddbc19-ecbb-406c-a674-56a9909e0378':'Leader','38a02c7a-dfc7-4d3c-906b-cbfc0143cd5a':'Admin'};
+const roles={'390ba8c7-b1d6-45e9-a1ba-c5b5b7188b94':'Member – Teszt Péter','52ddbc19-ecbb-406c-a674-56a9909e0378':'Leader','38a02c7a-dfc7-4d3c-906b-cbfc0143cd5a':'Admin'};
 const path='media/38a02c7a-dfc7-4d3c-906b-cbfc0143cd5a/3caae2e9-8e67-4a07-a428-6913cf36f172.jpg';
 btn.onclick=async()=>{btn.disabled=true;out.textContent='Indítás';const log=x=>out.textContent+='\n'+x;try{
 const cfg=JSON.parse(localStorage.getItem('thediamondsAuthConfig')||'null');
